@@ -328,19 +328,18 @@ html.authed #login{display:none!important}
 <div class="card"><h2>Tambah desa</h2>
 <div class="seg" role="group" aria-label="Cara menambah desa" id="wmode"><button type="button" data-m="m" aria-pressed="true">Isi manual</button><button type="button" data-m="x" aria-pressed="false">Unggah Excel</button></div>
 <div id="wman">
-<p class="whelp">Setiap desa baru otomatis mendapat <b>3 TPS</b> dan <b>satu akun desa</b>. Calon boleh dikosongkan dulu dan dilengkapi nanti di tab Calon dan foto. Desa baru tampil di dashboard publik setelah punya calon.</p>
-<div class="f"><label>Kecamatan<input id="wk" list="wkl" type="text" autocomplete="off"></label><label>Desa<input id="wd" type="text" autocomplete="off" maxlength="60"></label></div>
+<p class="whelp">Pilih kecamatan yang sudah ada, kecamatan Wonogiri yang belum ikut quick count, atau ketik kecamatan baru. Setiap desa baru otomatis mendapat <b>3 TPS</b> dan <b>satu akun desa</b>. Calon boleh dikosongkan dulu dan dilengkapi nanti di tab Calon dan foto. Desa baru tampil di dashboard publik setelah punya calon.</p>
+<div class="f"><label>Kecamatan<select id="wks"></select></label><label id="wkn" hidden>Nama kecamatan baru<input id="wk" type="text" autocomplete="off" maxlength="60"></label><label>Desa<input id="wd" type="text" autocomplete="off" maxlength="60"></label></div>
 <div class="wcal" id="wcal"></div>
 <button class="btn alt" id="wadd" type="button">Masukkan ke daftar simpan</button>
 </div>
 <div id="wxl" hidden>
-<p class="whelp">File <b>.xlsx</b> atau <b>.csv</b> dengan kolom <b>Kecamatan</b> dan <b>Desa</b>. Boleh ditambah kolom <b>No Urut</b>, <b>Nama Calon</b> dan <b>Petahana</b> (isi "ya"): satu baris per calon, desa yang sama ditulis berulang atau dikosongkan di baris bawahnya. Desa tanpa calon cukup satu baris.</p>
+<p class="whelp">File <b>.xlsx</b> atau <b>.csv</b> dengan kolom <b>Kecamatan</b> dan <b>Desa</b>. Kecamatan baru otomatis ikut ditambahkan. Boleh ditambah kolom <b>No Urut</b>, <b>Nama Calon</b> dan <b>Petahana</b> (isi "ya"): satu baris per calon, desa yang sama ditulis berulang atau dikosongkan di baris bawahnya. Desa tanpa calon cukup satu baris.</p>
 <div class="btns" style="margin-bottom:var(--s3)"><button class="btn alt" id="wtpl" type="button">Unduh template</button></div>
 <label class="drop"><input id="wfile" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"><span><b>Pilih file</b> atau seret ke sini</span></label>
 </div>
 <p class="st" id="wmsg" role="status" aria-live="polite"></p>
 <div id="wstage"></div>
-<datalist id="wkl"></datalist>
 </div>
 <div class="card"><h2>Daftar desa quick count</h2>
 <div class="wtools"><label class="gsearch">Cari desa<input id="wq" type="search" autocomplete="off"></label><label>Kecamatan<select id="wkf"></select></label><label class="ck"><input type="checkbox" id="wonly"> Hanya yang belum lengkap</label></div>
@@ -1002,19 +1001,30 @@ let WST=[],WMODE='m';
 const wup=s=>String(s??'').trim().replace(/\s+/g,' ').toUpperCase();
 function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 function saveXlsx(name,sheets){const a=document.createElement('a');a.href=URL.createObjectURL(XLSX.write(sheets));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-$('wkl').replaceChildren(...KEC_WNG.map(k=>opt('',k)));
+/* pilihan kecamatan: yang sudah ada, kecamatan Wonogiri yang belum ikut, atau ketik nama baru */
+const qcKec=()=>new Set(desas().map(d=>d.kecamatan));
+function fillWk(){const sel=$('wks'),cur=sel.value,have=[...qcKec()].sort(),rest=KEC_WNG.filter(k=>!have.includes(k)),staged=[...new Set(WST.map(x=>x.k))].filter(k=>!have.includes(k)&&!KEC_WNG.includes(k));
+ const g=(label,list)=>{const o=document.createElement('optgroup');o.label=label;list.forEach(k=>o.append(opt(P(k),k)));return o};
+ sel.replaceChildren(opt('Pilih kecamatan',''),g('Sudah ada di quick count ('+have.length+')',have));
+ if(rest.length||staged.length)sel.append(g('Kecamatan baru',rest.concat(staged)));
+ sel.append(opt('+ Ketik kecamatan lain...','__new'));
+ sel.value=[...sel.options].some(o=>o.value===cur)?cur:'';$('wkn').hidden=sel.value!=='__new'}
+$('wks').onchange=()=>{$('wkn').hidden=$('wks').value!=='__new';if($('wks').value==='__new')$('wk').focus();else $('wd').focus();wKecNote()};
+function wKecNote(){const v=$('wks').value,m=$('wmsg');if(v&&v!=='__new'&&!qcKec().has(v)){m.className='st';m.textContent='Kecamatan '+P(v)+' belum ada di quick count: akan ditambahkan bersama desa pertamanya.'}}
+const wKec=()=>$('wks').value==='__new'?wup($('wk').value):$('wks').value;
 document.querySelectorAll('#wmode button').forEach(b=>b.onclick=()=>{WMODE=b.dataset.m;document.querySelectorAll('#wmode button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('wman').hidden=WMODE!=='m';$('wxl').hidden=WMODE!=='x';$('wmsg').textContent=''});
 function wcalForm(){const box=$('wcal');box.replaceChildren(el('span','h','No urut'),el('span','h','Nama calon (boleh kosong)'),el('span','h','Petahana'));
  for(let i=1;i<=5;i++){const n=el('input');n.type='number';n.min=1;n.max=99;n.id='wn'+i;n.setAttribute('aria-label','Nomor urut calon '+i);
   const nm=el('input');nm.type='text';nm.maxLength=80;nm.id='wc'+i;nm.setAttribute('aria-label','Nama calon '+i);
   const l=el('label','ck'),cb=el('input');cb.type='checkbox';cb.id='wp'+i;l.append(cb,document.createTextNode(' ya'));l.setAttribute('aria-label','Calon '+i+' petahana');box.append(n,nm,l)}}
 wcalForm();
-$('wadd').onclick=()=>{const m=$('wmsg'),k=wup($('wk').value),d=wup($('wd').value);m.className='st';
- if(!k||!d){m.textContent='Isi kecamatan dan desa.';return}
+$('wadd').onclick=()=>{const m=$('wmsg'),k=wKec(),d=wup($('wd').value);m.className='st';
+ if(!k){m.textContent=$('wks').value==='__new'?'Ketik nama kecamatan baru.':'Pilih kecamatan.';return}if(!d){m.textContent='Isi nama desa.';$('wd').focus();return}
  const calon=[];for(let i=1;i<=5;i++){const nm=$('wc'+i).value.trim();if(nm)calon.push({nama:proper(nm),nomor_urut:$('wn'+i).value.trim(),petahana:$('wp'+i).checked})}
  const ex=WST.findIndex(x=>x.k===k&&x.d===d);if(ex>=0)WST.splice(ex,1);WST.push({k,d,calon,src:'manual'});
  $('wd').value='';for(let i=1;i<=5;i++){$('wc'+i).value='';$('wn'+i).value='';$('wp'+i).checked=false}$('wd').focus();
- m.className='st ok';m.textContent='Desa '+P(d)+' masuk daftar simpan. Tambah desa lain, atau tekan Simpan di bawah.';wStage()};
+ wStage();if($('wks').value==='__new'){$('wks').value=k;$('wkn').hidden=true;$('wk').value=''}
+ m.className='st ok';m.textContent='Desa '+P(d)+(qcKec().has(k)?'':' (kecamatan baru '+P(k)+')')+' masuk daftar simpan. Tambah desa lain, atau tekan Simpan di bawah.'};
 ['wk','wd'].forEach(id=>$(id).onkeydown=e=>{if(e.key==='Enter')$('wadd').click()});
 $('wtpl').onclick=async()=>{try{await loadLib();saveXlsx('Template_tambah_desa.xlsx',[{name:'Desa',header:true,widths:[18,22,9,30,10],rows:[['KECAMATAN','DESA','NO URUT','NAMA CALON','PETAHANA'],['NGADIROJO','CONTOH DESA',1,'Nama Calon Satu','ya'],['','',2,'Nama Calon Dua',''],['NGADIROJO','DESA TANPA CALON','','','']]}])}catch(e){$('wmsg').className='st bad';$('wmsg').textContent=e.message}};
 
@@ -1043,16 +1053,18 @@ $('wfile').onchange=async e=>{const f=e.target.files[0],m=$('wmsg');if(!f)return
 /* periksa daftar simpan terhadap desa yang sudah ada */
 function wCheck(x){const all=desas(),key=x.k+'|'+x.d,ex=all.find(d=>d.kecamatan+'|'+d.desa===key),nc=S.calon.filter(c=>c.kecamatan===x.k&&c.desa===x.d).length,b=[];let st='new';
  if(ex&&nc){st='skip';b.push(['warn','Sudah ada dan sudah punya calon: dilewati'])}else if(ex){st=x.calon.length?'fill':'skip';b.push(x.calon.length?['ok','Sudah ada: calon ditambahkan']:['warn','Sudah ada: tidak ada yang ditambahkan'])}else b.push(['new','Desa baru · 3 TPS + akun'])
- if(!KEC_WNG.includes(x.k))b.push(['warn','Kecamatan "'+P(x.k)+'" tidak dikenal di Wonogiri']);
+ if(!qcKec().has(x.k)&&st!=='skip')b.push(['new','Kecamatan baru']);
+ if(!KEC_WNG.includes(x.k))b.push(['warn','"'+P(x.k)+'" bukan nama kecamatan di Wonogiri. Periksa ejaannya']);
  if(st==='new'){const sim=all.filter(d=>d.kecamatan===x.k&&lev(d.desa,x.d)<=2);if(sim.length)b.push(['warn','Mirip desa yang sudah ada: '+sim.map(d=>P(d.desa)).join(', ')])}
  if(x.calon.length>5){st='err';b.push(['err','Lebih dari 5 calon'])}
  const nos=x.calon.map(c=>c.nomor_urut).filter(Boolean);if(nos.some(n=>!/^\d{1,2}$/.test(n))){st='err';b.push(['err','Nomor urut harus angka'])}else if(new Set(nos).size!==nos.length){st='err';b.push(['err','Nomor urut ganda'])}
  if(!x.calon.length&&st==='new')b.push(['warn','Belum ada calon']);
  return{st,b}}
-function wStage(){const box=$('wstage');if(!WST.length){box.replaceChildren();return}
+function wStage(){fillWk();const box=$('wstage');if(!WST.length){box.replaceChildren();return}
  const chk=WST.map(x=>Object.assign({x},wCheck(x))),nNew=chk.filter(c=>c.st==='new').length,nFill=chk.filter(c=>c.st==='fill').length,nErr=chk.filter(c=>c.st==='err').length,nCal=chk.filter(c=>c.st==='new'||c.st==='fill').reduce((a,c)=>a+c.x.calon.length,0);
  const w=el('div','wstage'),h=el('h3',null,'Daftar simpan ('+WST.length+' desa)');
- const sum=el('p','wsum',nNew+' desa baru ('+nNew*3+' TPS, '+nNew+' akun) · '+nCal+' calon'+(nFill?' · '+nFill+' desa lama dilengkapi calonnya':'')+(nErr?' · '+nErr+' desa perlu diperbaiki':''));
+ const nk=new Set(chk.filter(c=>c.st==='new'&&!qcKec().has(c.x.k)).map(c=>c.x.k)).size;
+ const sum=el('p','wsum',(nk?nk+' kecamatan baru · ':'')+nNew+' desa baru ('+nNew*3+' TPS, '+nNew+' akun) · '+nCal+' calon'+(nFill?' · '+nFill+' desa lama dilengkapi calonnya':'')+(nErr?' · '+nErr+' desa perlu diperbaiki':''));
  const tb=el('table','wt'),th=el('thead');th.innerHTML='<tr><th>Desa</th><th>Calon</th><th>Kecamatan</th><th>Catatan</th><th></th></tr>';const body=el('tbody');
  chk.forEach((c,i)=>{const r=el('tr',c.st==='err'?'e':c.st==='skip'?'s':'');const nm=el('td');nm.append(el('b',null,P(c.x.d)));
   const cl=el('td','cl');if(c.x.calon.length)c.x.calon.forEach(cn=>{const s=el('div');s.append(el('b',null,(cn.nomor_urut?cn.nomor_urut+'. ':'')+cn.nama),document.createTextNode(cn.petahana?' (petahana)':''));cl.append(s)});else cl.textContent='–';
@@ -1070,7 +1082,7 @@ function wStage(){const box=$('wstage');if(!WST.length){box.replaceChildren();re
  bt.append(sv,cn);w.append(h,sum,tw,bt);box.replaceChildren(w)}
 
 /* daftar desa + kelengkapan */
-function wView(){const all=desas(),ks=[...new Set(all.map(d=>d.kecamatan))],kf=$('wkf'),cur=kf.value;
+function wView(){fillWk();const all=desas(),ks=[...new Set(all.map(d=>d.kecamatan))],kf=$('wkf'),cur=kf.value;
  kf.replaceChildren(opt('Semua kecamatan',''),...ks.map(k=>opt(P(k),k)));kf.value=ks.includes(cur)?cur:'';
  const q=$('wq').value.trim().toLowerCase(),only=$('wonly').checked;
  const rows=all.map(d=>{const a=act(d.kecamatan,d.desa),q2=kelengkapan(a),used=d.tps.some(t=>t.status!==STAT[0]);return{d,a,q:q2,used,full:a.length>=2&&!q2.length}});

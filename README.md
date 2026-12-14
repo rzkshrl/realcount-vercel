@@ -117,6 +117,8 @@ Desa baru: tambah calon di "Calon dan foto" (3 TPS dibuat otomatis), lalu Akun d
 
 ## Tambah desa (admin > Daftar desa)
 
+- Kecamatan bisa dipilih dari yang sudah ada, dari kecamatan Wonogiri yang belum ikut quick count, atau diketik sebagai kecamatan baru.
+  Kecamatan baru ikut tercipta bersama desa pertamanya (tidak perlu langkah terpisah).
 - Isi manual (kecamatan, desa, sampai 5 calon) atau unggah Excel/CSV (kolom Kecamatan, Desa; opsional No Urut, Nama Calon, Petahana,
   satu baris per calon). Tombol "Unduh template" memberi contoh formatnya.
 - Desa baru otomatis mendapat 3 TPS dan satu akun desa. Sandi akun hanya ditampilkan sekali (bisa disalin atau diunduh sebagai Excel).
