@@ -114,3 +114,12 @@ Desa baru: tambah calon di "Calon dan foto" (3 TPS dibuat otomatis), lalu Akun d
 - Tersimpan di sheet **DPT** (dibuat otomatis). Sheet ini juga boleh diedit langsung. Setiap penggantian dicatat di Riwayat.
 - Halaman publik membaca /api/dpt (cache 60 detik). Bila sheet DPT belum ada, dipakai file bawaan /data/dpt.json.
 - Setelah menempel Code.gs baru: Deploy > Manage deployments > Edit > New version (tidak perlu menjalankan setupDB).
+
+## Tambah desa (admin > Daftar desa)
+
+- Isi manual (kecamatan, desa, sampai 5 calon) atau unggah Excel/CSV (kolom Kecamatan, Desa; opsional No Urut, Nama Calon, Petahana,
+  satu baris per calon). Tombol "Unduh template" memberi contoh formatnya.
+- Desa baru otomatis mendapat 3 TPS dan satu akun desa. Sandi akun hanya ditampilkan sekali (bisa disalin atau diunduh sebagai Excel).
+- Desa yang sudah ada dan sudah punya calon dilewati. Desa yang sudah ada tanpa calon akan dilengkapi calonnya.
+- Desa baru tampil di dashboard publik setelah punya calon aktif. Lengkapi nomor urut dan foto di tab Calon dan foto (tombol "Lengkapi").
+- Hapus desa hanya untuk desa yang salah tambah dan belum punya suara (ketik nama desa untuk konfirmasi).

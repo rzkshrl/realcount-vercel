@@ -236,6 +236,34 @@ html.authed #login{display:none!important}
 .dscroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-sm);margin-top:var(--s3)}
 .dsheet{margin-top:var(--s3)}
 .st.bad{color:#b42318}
+
+/* Daftar desa */
+.wtools{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:flex-end}
+.wtools .gsearch{flex:1;min-width:200px}
+.wsum{margin:var(--s2) 0 var(--s3);color:var(--mut);font-size:14px}
+.wt{width:100%;border-collapse:collapse;font-size:15px}
+.wt th,.wt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.wt th{font-size:13px;color:var(--mut)}
+.wt td.n{text-align:center;font-variant-numeric:tabular-nums}
+.wt .wa{white-space:nowrap;text-align:right}.wt .wa .btn{min-height:38px;padding:0 14px;margin-left:4px;font-size:14px}
+.bd{display:inline-block;margin:2px 4px 2px 0;padding:1px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#e7e9ec;color:var(--mut);white-space:nowrap}
+.bd.ok{background:#e2f2e9;color:#16794a}.bd.warn{background:#fdf0d8;color:#8a5206}.bd.err{background:#fdecea;color:#b42318}.bd.new{background:#e8ecfb;color:#2f3a8f}
+.seg{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:99px;background:#f1f4f5;margin-bottom:var(--s4)}
+.seg button{min-height:40px;padding:0 var(--s4);border:0;border-radius:99px;background:none;font:inherit;font-size:15px;font-weight:700;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(29,27,23,.15)}
+.wcal{display:grid;grid-template-columns:90px 1fr auto;gap:var(--s2) var(--s3);align-items:center;margin:var(--s3) 0}
+.wcal .h{font-size:13px;color:var(--mut);font-weight:600}
+.wcal input[type=text],.wcal input[type=number]{width:100%}
+.whelp{margin:var(--s2) 0 var(--s3);color:var(--mut);font-size:14px}.whelp b{color:var(--ink)}
+.wstage{margin-top:var(--s4);border-top:1px solid var(--line);padding-top:var(--s4)}
+.wstage h3{margin:0 0 var(--s2);font-size:18px}
+.wstage .cl{font-size:14px;color:var(--mut)}.wstage .cl b{color:var(--ink);font-weight:600}
+.wstage tr.e td{background:#fdecea}.wstage tr.s td{color:var(--mut);background:#f7f7f8}
+.xbtn{min-width:38px;min-height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:18px;line-height:1;cursor:pointer;color:var(--mut)}
+.xbtn:hover{color:#b42318;border-color:#b42318}
+.calinfo{margin:0 0 var(--s3);font-size:14px;color:var(--mut)}
+.calempty{text-align:center;color:var(--mut)}
+@media (max-width:760px){.wt th:nth-child(3),.wt td:nth-child(3){display:none}.wcal{grid-template-columns:64px 1fr auto}.wt .wa .btn{padding:0 10px}}
 </style>
 </head>
 <body>
@@ -264,6 +292,7 @@ html.authed #login{display:none!important}
 <button role="tab" data-t="m" aria-selected="true" type="button">Monitoring</button>
 <button role="tab" data-t="v" aria-selected="false" type="button">Input per desa</button>
 <button role="tab" data-t="g" aria-selected="false" type="button">Input per kecamatan</button>
+<button role="tab" data-t="k" aria-selected="false" type="button">Daftar desa</button>
 <button role="tab" data-t="c" aria-selected="false" type="button">Calon dan foto</button>
 <button role="tab" data-t="a" aria-selected="false" type="button">Akun desa</button>
 <button role="tab" data-t="d" aria-selected="false" type="button">Data DPT</button>
@@ -295,6 +324,31 @@ html.authed #login{display:none!important}
 <div class="gbar" id="gbar" hidden><span id="gcount"></span><div><button class="btn alt" id="gundo" type="button">Batalkan perubahan</button><button class="btn" id="gsave" type="button">Simpan semua perubahan</button></div></div>
 </section>
 
+<section id="tk" role="tabpanel" hidden>
+<div class="card"><h2>Tambah desa</h2>
+<div class="seg" role="group" aria-label="Cara menambah desa" id="wmode"><button type="button" data-m="m" aria-pressed="true">Isi manual</button><button type="button" data-m="x" aria-pressed="false">Unggah Excel</button></div>
+<div id="wman">
+<p class="whelp">Setiap desa baru otomatis mendapat <b>3 TPS</b> dan <b>satu akun desa</b>. Calon boleh dikosongkan dulu dan dilengkapi nanti di tab Calon dan foto. Desa baru tampil di dashboard publik setelah punya calon.</p>
+<div class="f"><label>Kecamatan<input id="wk" list="wkl" type="text" autocomplete="off"></label><label>Desa<input id="wd" type="text" autocomplete="off" maxlength="60"></label></div>
+<div class="wcal" id="wcal"></div>
+<button class="btn alt" id="wadd" type="button">Masukkan ke daftar simpan</button>
+</div>
+<div id="wxl" hidden>
+<p class="whelp">File <b>.xlsx</b> atau <b>.csv</b> dengan kolom <b>Kecamatan</b> dan <b>Desa</b>. Boleh ditambah kolom <b>No Urut</b>, <b>Nama Calon</b> dan <b>Petahana</b> (isi "ya"): satu baris per calon, desa yang sama ditulis berulang atau dikosongkan di baris bawahnya. Desa tanpa calon cukup satu baris.</p>
+<div class="btns" style="margin-bottom:var(--s3)"><button class="btn alt" id="wtpl" type="button">Unduh template</button></div>
+<label class="drop"><input id="wfile" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"><span><b>Pilih file</b> atau seret ke sini</span></label>
+</div>
+<p class="st" id="wmsg" role="status" aria-live="polite"></p>
+<div id="wstage"></div>
+<datalist id="wkl"></datalist>
+</div>
+<div class="card"><h2>Daftar desa quick count</h2>
+<div class="wtools"><label class="gsearch">Cari desa<input id="wq" type="search" autocomplete="off"></label><label>Kecamatan<select id="wkf"></select></label><label class="ck"><input type="checkbox" id="wonly"> Hanya yang belum lengkap</label></div>
+<p class="wsum" id="wsum"></p>
+<div id="wlist"></div>
+</div>
+</section>
+
 <section id="tc" role="tabpanel" hidden>
 <div class="card"><h2>Tambah calon</h2>
 <div class="f"><label>Kecamatan<input id="ak" list="kl" type="text"></label><label>Desa<input id="ad" list="dl" type="text"></label>
@@ -302,6 +356,7 @@ html.authed #login{display:none!important}
 <label class="ck"><input type="checkbox" id="ap"> Petahana</label>
 <button class="btn" id="addb" type="button">Tambah</button></div>
 <p class="st" id="addm" role="status"></p><datalist id="kl"></datalist><datalist id="dl"></datalist></div>
+<p class="calinfo" id="calinfo"></p>
 <div id="list"></div></section>
 
 <section id="ta" role="tabpanel" hidden>
@@ -346,9 +401,11 @@ html.authed #login{display:none!important}
 <p>Setelah Final, akun desa tidak bisa mengubah TPS ini lagi. Hanya kabupaten yang bisa membuka kuncinya.</p>
 <ul class="fl" id="fdlist"></ul><div id="fdw"></div>
 <div class="btns"><button class="btn alt" value="cancel">Periksa lagi</button><button class="btn fin" value="ok">Ya, kirim dan kunci</button></div></form></dialog>
+<dialog id="xdlg" aria-labelledby="xdt"><form method="dialog"><h2 id="xdt"></h2><p id="xdp"></p><label>Ketik nama desa untuk konfirmasi<input id="xdi" type="text" autocomplete="off"></label>
+<div class="btns"><button class="btn alt" value="cancel">Batal</button><button class="btn danger" value="ok" id="xdok" style="margin-top:0" disabled>Hapus desa</button></div></form></dialog>
 <dialog id="pdlg" aria-labelledby="pdh"><form method="dialog"><h2 id="pdh">Sandi baru</h2>
 <p>Sandi ini hanya ditampilkan sekali. Catat atau salin, lalu berikan ke operator desa.</p><div id="pdb"></div>
-<div class="btns"><button class="btn alt" type="button" id="pcopy">Salin</button><button class="btn" value="ok">Selesai</button></div></form></dialog>
+<div class="btns"><button class="btn alt" type="button" id="pxl">Unduh Excel</button><button class="btn alt" type="button" id="pcopy">Salin</button><button class="btn" value="ok">Selesai</button></div></form></dialog>
 </div></main>
 <script>
 function proper(s){s=String(s||'').trim().replace(/\s+/g,' ');if(!s)return s;const i=s.indexOf(','),main=i<0?s:s.slice(0,i),deg=i<0?'':s.slice(i);return main.toLocaleLowerCase('id-ID').replace(/(^|[\s.\-(\/])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase('id-ID'))+deg}
@@ -664,10 +721,10 @@ function fillD(d){const k=$('fk').value,ds=desas().filter(x=>x.kecamatan===k);
 $('fk').onchange=()=>{fillD();render()};$('fd').onchange=render;
 document.querySelectorAll('#work [role=tab]').forEach(b=>b.onclick=()=>go2(b.dataset.t));
 function go2(t){TAB=t;document.querySelectorAll('#work [role=tab]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.t===t)));
- ['m','v','g','c','a','d','l','p'].forEach(x=>$('t'+x).hidden=x!==t);
+ ['m','v','g','k','c','a','d','l','p'].forEach(x=>$('t'+x).hidden=x!==t);
  $('sel').hidden=!['v','g','c'].includes(t);$('fdl').hidden=t==='g';$('sel').classList.toggle('one',t==='g');render()}
 function render(){if(!ME)return;if(!isKab()){opView();return}
- if(TAB==='m')monView();if(TAB==='v')desaView();if(TAB==='g')gridv();if(TAB==='c')cards();if(TAB==='a')akunView();if(TAB==='d')dptView();if(TAB==='l')logView()}
+ if(TAB==='m')monView();if(TAB==='v')desaView();if(TAB==='g')gridv();if(TAB==='c')cards();if(TAB==='k')wView();if(TAB==='a')akunView();if(TAB==='d')dptView();if(TAB==='l')logView()}
 
 /* Monitoring */
 let MONT=0,MONAT=0;
@@ -780,8 +837,13 @@ let gqt;$('gq').oninput=()=>{clearTimeout(gqt);gqt=setTimeout(()=>{GQ=$('gq').va
 addEventListener('keydown',e=>{if(isKab()&&TAB==='g'&&(e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();gsave()}});
 
 /* Calon dan foto */
-function cards(){const k=$('fk').value,d=$('fd').value;
- $('list').replaceChildren(...S.calon.filter(c=>c.kecamatan===k&&c.desa===d).map(card))}
+function cards(){const k=$('fk').value,d=$('fd').value,cs=S.calon.filter(c=>c.kecamatan===k&&c.desa===d);
+ if(d&&($('ak').dataset.for!==k+'|'+d)){$('ak').value=k;$('ad').value=d;$('ak').dataset.for=k+'|'+d}
+ const a=cs.filter(c=>c.aktif),q=kelengkapan(a);
+ $('calinfo').textContent=!d?'':!cs.length?'':a.length+' calon aktif'+(q.length?' · belum lengkap: '+q.join(', '):' · data lengkap');
+ if(d&&!cs.length){const e=el('div','card calempty');e.append(el('p',null,'Desa '+P(d)+' belum punya calon. Isi nama calon di form "Tambah calon" di atas (kecamatan dan desa sudah terisi), lalu lengkapi nomor urut dan foto di sini.'));$('list').replaceChildren(e);return}
+ $('list').replaceChildren(...cs.map(card))}
+function kelengkapan(a){const o=[],nu=a.filter(c=>!c.nomor_urut).length,ft=a.filter(c=>!c.foto).length;if(nu)o.push(nu+' tanpa nomor urut');if(ft)o.push(ft+' tanpa foto');return o}
 
 /* Akun desa */
 let AK=null;
@@ -815,6 +877,7 @@ function showPass(list){const d=$('pdlg'),b=$('pdb');
  b.replaceChildren(...list.map(x=>{const r=el('div','pw');r.append(el('span',null,x.username),el('code',null,x.password));return r}));
  $('pcopy').onclick=async()=>{const t=list.map(x=>x.username+'\t'+x.password+(x.desa?'\t'+P(x.desa):'')).join('\n');
   try{await navigator.clipboard.writeText(t);$('pcopy').textContent='Tersalin'}catch(e){$('pcopy').textContent='Salin manual'}};
+ $('pxl').onclick=async()=>{try{await loadLib();saveXlsx('Akun_desa_baru.xlsx',[{name:'Akun',header:true,widths:[26,14,22,18],rows:[['USERNAME','SANDI','DESA','KECAMATAN']].concat(list.map(x=>[x.username,x.password,x.desa||'',x.kecamatan||'']))}])}catch(e){$('pxl').textContent='Gagal'}};
  $('pcopy').textContent='Salin';d.showModal()}
 
 /* Riwayat */
@@ -932,6 +995,103 @@ async function dsave(b){const m=$('dmsg');busy(b,true,'Menyimpan...');
 $('dfile').onchange=e=>dload(e.target.files[0]);
 (()=>{const c=$('dup');let n=0;c.addEventListener('dragenter',e=>{e.preventDefault();n++;c.classList.add('dragging')});c.addEventListener('dragleave',()=>{if(--n<=0){n=0;c.classList.remove('dragging')}});
  c.addEventListener('dragover',e=>e.preventDefault());c.addEventListener('drop',e=>{e.preventDefault();n=0;c.classList.remove('dragging');const f=e.dataTransfer.files[0];if(f)dload(f)})})();
+
+/* ---------- Daftar desa: tambah manual / Excel, kelengkapan calon, hapus desa salah tambah ---------- */
+const KEC_WNG=['BATURETNO','BATUWARNO','BULUKERTO','EROMOKO','GIRIMARTO','GIRITONTRO','GIRIWOYO','JATIPURNO','JATIROTO','JATISRONO','KARANGTENGAH','KISMANTORO','MANYARAN','NGADIROJO','NGUNTORONADI','PARANGGUPITO','PRACIMANTORO','PUHPELEM','PURWANTORO','SELOGIRI','SIDOHARJO','SLOGOHIMO','TIRTOMOYO','WONOGIRI','WURYANTORO'];
+let WST=[],WMODE='m';
+const wup=s=>String(s??'').trim().replace(/\s+/g,' ').toUpperCase();
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function saveXlsx(name,sheets){const a=document.createElement('a');a.href=URL.createObjectURL(XLSX.write(sheets));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('wkl').replaceChildren(...KEC_WNG.map(k=>opt('',k)));
+document.querySelectorAll('#wmode button').forEach(b=>b.onclick=()=>{WMODE=b.dataset.m;document.querySelectorAll('#wmode button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('wman').hidden=WMODE!=='m';$('wxl').hidden=WMODE!=='x';$('wmsg').textContent=''});
+function wcalForm(){const box=$('wcal');box.replaceChildren(el('span','h','No urut'),el('span','h','Nama calon (boleh kosong)'),el('span','h','Petahana'));
+ for(let i=1;i<=5;i++){const n=el('input');n.type='number';n.min=1;n.max=99;n.id='wn'+i;n.setAttribute('aria-label','Nomor urut calon '+i);
+  const nm=el('input');nm.type='text';nm.maxLength=80;nm.id='wc'+i;nm.setAttribute('aria-label','Nama calon '+i);
+  const l=el('label','ck'),cb=el('input');cb.type='checkbox';cb.id='wp'+i;l.append(cb,document.createTextNode(' ya'));l.setAttribute('aria-label','Calon '+i+' petahana');box.append(n,nm,l)}}
+wcalForm();
+$('wadd').onclick=()=>{const m=$('wmsg'),k=wup($('wk').value),d=wup($('wd').value);m.className='st';
+ if(!k||!d){m.textContent='Isi kecamatan dan desa.';return}
+ const calon=[];for(let i=1;i<=5;i++){const nm=$('wc'+i).value.trim();if(nm)calon.push({nama:proper(nm),nomor_urut:$('wn'+i).value.trim(),petahana:$('wp'+i).checked})}
+ const ex=WST.findIndex(x=>x.k===k&&x.d===d);if(ex>=0)WST.splice(ex,1);WST.push({k,d,calon,src:'manual'});
+ $('wd').value='';for(let i=1;i<=5;i++){$('wc'+i).value='';$('wn'+i).value='';$('wp'+i).checked=false}$('wd').focus();
+ m.className='st ok';m.textContent='Desa '+P(d)+' masuk daftar simpan. Tambah desa lain, atau tekan Simpan di bawah.';wStage()};
+['wk','wd'].forEach(id=>$(id).onkeydown=e=>{if(e.key==='Enter')$('wadd').click()});
+$('wtpl').onclick=async()=>{try{await loadLib();saveXlsx('Template_tambah_desa.xlsx',[{name:'Desa',header:true,widths:[18,22,9,30,10],rows:[['KECAMATAN','DESA','NO URUT','NAMA CALON','PETAHANA'],['NGADIROJO','CONTOH DESA',1,'Nama Calon Satu','ya'],['','',2,'Nama Calon Dua',''],['NGADIROJO','DESA TANPA CALON','','','']]}])}catch(e){$('wmsg').className='st bad';$('wmsg').textContent=e.message}};
+
+/* baca Excel: baris judul berisi Kecamatan + Desa; kolom calon opsional */
+function wfind(rows){const up=v=>String(v??'').trim().toUpperCase().replace(/\s+/g,' ');
+ const RK=/^(KECAMATAN|KEC\.?)$/,RD=/^(DESA|KELURAHAN|NAMA DESA|DESA ?\/ ?KEL(URAHAN)?\.?)$/,RN=/^(NO\.? ?URUT|NOMOR URUT|NO\.? URUT CALON)$/,RC=/^(NAMA CALON|NAMA|CALON|NAMA KADES|NAMA CALON KADES)$/,RP=/^(PETAHANA|INCUMBENT)$/;
+ for(let ri=0;ri<rows.length;ri++){const r=rows[ri]||[],f=re=>r.findIndex(v=>re.test(up(v)));const k=f(RK),d=f(RD);if(k<0||d<0)continue;
+  const n=f(RN),c=f(RC),p=f(RP),out=new Map(),errs=[];let kc='',dc='',gap=0;
+  for(let i=ri+1;i<rows.length;i++){const x=rows[i]||[],kk=wup(x[k]),dd=wup(x[d]),nm=c>=0?String(x[c]??'').trim():'';
+   if(!kk&&!dd&&!nm){if(++gap>2)break;continue}gap=0;if(/^(JUMLAH|TOTAL)/.test(dd||kk))break;
+   if(kk)kc=kk;if(dd)dc=dd;if(!kc||!dc){errs.push('Baris '+(i+1)+': kecamatan atau desa kosong.');continue}
+   const key=kc+'|'+dc;if(!out.has(key))out.set(key,{k:kc,d:dc,calon:[],src:'excel',line:i+1});
+   if(nm)out.get(key).calon.push({nama:proper(nm),nomor_urut:n>=0&&x[n]!=null?String(x[n]).trim():'',petahana:p>=0&&/^(YA|Y|1|TRUE|PETAHANA)$/i.test(String(x[p]??'').trim())})}
+  return{list:[...out.values()],errs,hasCalon:c>=0}}
+ return null}
+$('wfile').onchange=async e=>{const f=e.target.files[0],m=$('wmsg');if(!f)return;m.className='st load';m.textContent='Membaca '+f.name+'...';
+ try{await loadLib();const wb=/\.csv$/i.test(f.name)?XLSX.csv(await f.text()):await XLSX.read(await f.arrayBuffer());let got=null;
+  for(const sh of wb.sheets){got=wfind(sh.rows);if(got&&got.list.length)break}
+  if(!got||!got.list.length){m.className='st bad';m.textContent='Tabel desa tidak ditemukan. Pastikan ada baris judul berisi Kecamatan dan Desa (pakai template bila ragu).';return}
+  got.list.forEach(x=>{const i=WST.findIndex(y=>y.k===x.k&&y.d===x.d);if(i>=0)WST.splice(i,1);WST.push(x)});
+  m.className=got.errs.length?'st bad':'st ok';m.textContent=got.list.length+' desa dari '+f.name+' masuk daftar simpan'+(got.errs.length?'. '+got.errs.length+' baris dilewati: '+got.errs.slice(0,3).join(' '):'.')+' Periksa daftar di bawah sebelum menyimpan.';wStage()}
+ catch(err){m.className='st bad';m.textContent=err.message||'File tidak bisa dibaca.'}finally{$('wfile').value=''}};
+(()=>{const c=$('wxl').closest('.card');let n=0;c.addEventListener('dragenter',e=>{if(WMODE!=='x')return;e.preventDefault();n++;c.classList.add('dragging')});c.addEventListener('dragleave',()=>{if(--n<=0){n=0;c.classList.remove('dragging')}});
+ c.addEventListener('dragover',e=>{if(WMODE==='x')e.preventDefault()});c.addEventListener('drop',e=>{if(WMODE!=='x')return;e.preventDefault();n=0;c.classList.remove('dragging');const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);$('wfile').files=dt.files;$('wfile').onchange({target:$('wfile')})}})})();
+
+/* periksa daftar simpan terhadap desa yang sudah ada */
+function wCheck(x){const all=desas(),key=x.k+'|'+x.d,ex=all.find(d=>d.kecamatan+'|'+d.desa===key),nc=S.calon.filter(c=>c.kecamatan===x.k&&c.desa===x.d).length,b=[];let st='new';
+ if(ex&&nc){st='skip';b.push(['warn','Sudah ada dan sudah punya calon: dilewati'])}else if(ex){st=x.calon.length?'fill':'skip';b.push(x.calon.length?['ok','Sudah ada: calon ditambahkan']:['warn','Sudah ada: tidak ada yang ditambahkan'])}else b.push(['new','Desa baru · 3 TPS + akun'])
+ if(!KEC_WNG.includes(x.k))b.push(['warn','Kecamatan "'+P(x.k)+'" tidak dikenal di Wonogiri']);
+ if(st==='new'){const sim=all.filter(d=>d.kecamatan===x.k&&lev(d.desa,x.d)<=2);if(sim.length)b.push(['warn','Mirip desa yang sudah ada: '+sim.map(d=>P(d.desa)).join(', ')])}
+ if(x.calon.length>5){st='err';b.push(['err','Lebih dari 5 calon'])}
+ const nos=x.calon.map(c=>c.nomor_urut).filter(Boolean);if(nos.some(n=>!/^\d{1,2}$/.test(n))){st='err';b.push(['err','Nomor urut harus angka'])}else if(new Set(nos).size!==nos.length){st='err';b.push(['err','Nomor urut ganda'])}
+ if(!x.calon.length&&st==='new')b.push(['warn','Belum ada calon']);
+ return{st,b}}
+function wStage(){const box=$('wstage');if(!WST.length){box.replaceChildren();return}
+ const chk=WST.map(x=>Object.assign({x},wCheck(x))),nNew=chk.filter(c=>c.st==='new').length,nFill=chk.filter(c=>c.st==='fill').length,nErr=chk.filter(c=>c.st==='err').length,nCal=chk.filter(c=>c.st==='new'||c.st==='fill').reduce((a,c)=>a+c.x.calon.length,0);
+ const w=el('div','wstage'),h=el('h3',null,'Daftar simpan ('+WST.length+' desa)');
+ const sum=el('p','wsum',nNew+' desa baru ('+nNew*3+' TPS, '+nNew+' akun) · '+nCal+' calon'+(nFill?' · '+nFill+' desa lama dilengkapi calonnya':'')+(nErr?' · '+nErr+' desa perlu diperbaiki':''));
+ const tb=el('table','wt'),th=el('thead');th.innerHTML='<tr><th>Desa</th><th>Calon</th><th>Kecamatan</th><th>Catatan</th><th></th></tr>';const body=el('tbody');
+ chk.forEach((c,i)=>{const r=el('tr',c.st==='err'?'e':c.st==='skip'?'s':'');const nm=el('td');nm.append(el('b',null,P(c.x.d)));
+  const cl=el('td','cl');if(c.x.calon.length)c.x.calon.forEach(cn=>{const s=el('div');s.append(el('b',null,(cn.nomor_urut?cn.nomor_urut+'. ':'')+cn.nama),document.createTextNode(cn.petahana?' (petahana)':''));cl.append(s)});else cl.textContent='–';
+  const nt=el('td');c.b.forEach(([t,x])=>nt.append(el('span','bd '+t,x)));
+  const xa=el('td','wa'),xb=el('button','xbtn','×');xb.type='button';xb.title='Keluarkan dari daftar';xb.setAttribute('aria-label','Keluarkan '+P(c.x.d)+' dari daftar');xb.onclick=()=>{WST.splice(i,1);wStage()};xa.append(xb);
+  r.append(nm,cl,el('td',null,P(c.x.k)),nt,xa);body.append(r)});
+ tb.append(th,body);const tw=el('div','dtw');tw.append(tb);
+ const bt=el('div','btns'),sv=el('button','btn',nErr?'Perbaiki dulu yang merah':'Simpan '+(nNew+nFill)+' desa'),cn=el('button','btn alt','Kosongkan daftar');sv.type=cn.type='button';
+ sv.disabled=!!nErr||!(nNew+nFill);cn.onclick=()=>{WST=[];$('wmsg').textContent='';wStage()};
+ sv.onclick=async()=>{busy(sv,true,'Menyimpan...');const rows=chk.filter(c=>c.st==='new'||c.st==='fill').map(c=>({k:c.x.k,d:c.x.d,calon:c.x.calon}));
+  let r=null;for(let i=0;i<3;i++){r=await run('addDesa',{rows},$('wmsg'));if(!r&&/sibuk/i.test($('wmsg').textContent)){await sleep(1500);continue}break}
+  busy(sv,false);if(!r)return;
+  WST=[];AK=null;fillK($('fk').value,$('fd').value);$('wmsg').className='st ok';$('wmsg').textContent=r.info+(r.created&&r.created.length?' Simpan sandi akun desa yang muncul sekarang: hanya ditampilkan sekali.':'');
+  wStage();wView();if(r.created&&r.created.length)showPass(r.created.map(a=>Object.assign(a,{desa:P(a.desa),kecamatan:P(a.kecamatan)})))};
+ bt.append(sv,cn);w.append(h,sum,tw,bt);box.replaceChildren(w)}
+
+/* daftar desa + kelengkapan */
+function wView(){const all=desas(),ks=[...new Set(all.map(d=>d.kecamatan))],kf=$('wkf'),cur=kf.value;
+ kf.replaceChildren(opt('Semua kecamatan',''),...ks.map(k=>opt(P(k),k)));kf.value=ks.includes(cur)?cur:'';
+ const q=$('wq').value.trim().toLowerCase(),only=$('wonly').checked;
+ const rows=all.map(d=>{const a=act(d.kecamatan,d.desa),q2=kelengkapan(a),used=d.tps.some(t=>t.status!==STAT[0]);return{d,a,q:q2,used,full:a.length>=2&&!q2.length}});
+ const inc=rows.filter(r=>!r.full).length;
+ $('wsum').textContent=all.length+' desa · '+ks.length+' kecamatan · '+S.tps.length+' TPS · '+(inc?inc+' desa calonnya belum lengkap':'semua desa lengkap');
+ const list=rows.filter(r=>(!kf.value||r.d.kecamatan===kf.value)&&(!only||!r.full)&&(!q||r.d.desa.toLowerCase().includes(q)||r.d.kecamatan.toLowerCase().includes(q)));
+ if(!list.length){$('wlist').replaceChildren(el('p','st',only?'Semua desa sudah lengkap.':'Tidak ada desa yang cocok.'));return}
+ const tb=el('table','wt'),th=el('thead');th.innerHTML='<tr><th>Desa</th><th class="n">Calon</th><th>Kecamatan</th><th>Kelengkapan</th><th></th></tr>';const body=el('tbody');
+ list.forEach(r=>{const tr=el('tr'),nm=el('td');nm.append(el('b',null,P(r.d.desa)));
+  const kl=el('td');if(!r.a.length)kl.append(el('span','bd err','Belum ada calon'));else if(r.a.length<2&&!r.q.length)kl.append(el('span','bd warn','Baru 1 calon'));r.q.forEach(x=>kl.append(el('span','bd warn',x)));if(r.full)kl.append(el('span','bd ok','Lengkap'));
+  const ac=el('td','wa'),lb=el('button','btn alt','Lengkapi');lb.type='button';lb.onclick=()=>{$('fk').value=r.d.kecamatan;fillD(r.d.desa);go2('c');scrollTo({top:0,behavior:'smooth'})};ac.append(lb);
+  if(!r.used){const db=el('button','btn alt','Hapus');db.type='button';db.title='Hanya untuk desa yang salah tambah. Belum ada suara di TPS-nya.';db.onclick=()=>wDel(r.d,db);ac.append(db)}
+  tr.append(nm,el('td','n',String(r.a.length)),el('td',null,P(r.d.kecamatan)),kl,ac);body.append(tr)});
+ tb.append(th,body);const w=el('div','dtw');w.append(tb);$('wlist').replaceChildren(w)}
+['wkf','wonly'].forEach(id=>$(id).onchange=wView);let wqt;$('wq').oninput=()=>{clearTimeout(wqt);wqt=setTimeout(wView,150)};
+async function wDel(d,b){const d2=$('xdlg');$('xdt').textContent='Hapus '+P(d.desa)+' (Kec. '+P(d.kecamatan)+')?';$('xdi').value='';$('xdok').disabled=true;
+ $('xdi').oninput=()=>{$('xdok').disabled=wup($('xdi').value)!==wup(d.desa)};$('xdi').onkeydown=e=>{if(e.key==='Enter'&&$('xdok').disabled)e.preventDefault()};
+ $('xdp').textContent='Ikut terhapus: 3 TPS, '+act(d.kecamatan,d.desa).length+' calon beserta fotonya di daftar, dan akun desa. Pakai hanya untuk desa yang salah tambah. Tindakan ini tidak bisa dibatalkan.';
+ d2.showModal();const ok=await new Promise(res=>d2.onclose=()=>res(d2.returnValue==='ok'));if(!ok)return;
+ busy(b,true,'Menghapus...');const r=await run('deleteDesa',{kecamatan:d.kecamatan,desa:d.desa},$('wmsg'));busy(b,false);
+ if(!r){$('wmsg').scrollIntoView({block:'center'});return}AK=null;fillK();$('wmsg').className='st ok';$('wmsg').textContent='Desa '+P(d.desa)+' dihapus.';wView()}
 
 ['dragover','drop'].forEach(t=>addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()}));
 addEventListener('beforeunload',e=>{if(PEND.size){e.preventDefault();e.returnValue=''}});
