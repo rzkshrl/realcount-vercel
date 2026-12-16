@@ -602,9 +602,11 @@ function chipsOnly(){if(!isKab())opTabs()}
 const DC='qc-admin-data';let SAVEST=0;
 function saveS(){clearTimeout(SAVEST);SAVEST=setTimeout(()=>{try{localStorage.setItem(DC,JSON.stringify({t:Date.now(),me:ME,S}))}catch(e){}},300)}
 function cachedS(){try{const v=JSON.parse(localStorage.getItem(DC)||'null');return v&&v.me&&v.S&&Array.isArray(v.S.tps)?v:null}catch(e){return null}}
+/* 'bad request' dari Apps Script = fungsi ini belum ada di Code.gs yang sedang di-deploy */
+function errText(fn,e){if(e==='bad request'||/^Fungsi .* belum ada/.test(e))return 'Apps Script belum punya fungsi "'+fn+'". Tempel Code.gs terbaru di Apps Script, lalu Deploy > Manage deployments > Edit > Version: New version > Deploy.';return e}
 async function run(fn,data,m){m.className='st load';m.textContent='Menyimpan...';
  try{const r=await call(fn,data);
-  if(r.error){if(expired(r)){logout('Sesi berakhir. Masuk lagi.');return null}m.className='st';m.textContent=r.error;return null}
+  if(r.error){if(expired(r)){logout('Sesi berakhir. Masuk lagi.');return null}m.className='st bad';m.textContent=errText(fn,r.error);return null}
   if(r.calon&&r.tps){S={calon:r.calon,tps:r.tps};saveS()}return r}
  catch(e){m.className='st';m.textContent='Gagal terhubung. Coba lagi.';return null}}
 
@@ -907,7 +909,7 @@ async function dptView(force){if(DPTC&&!force){dcur();return}
  $('dmeta').textContent='Memuat...';const r=await call('getDpt').catch(()=>null);
  if(!r){$('dmeta').textContent='Gagal memuat data DPT. Periksa sinyal.';return}
  if(expired(r)){logout('Sesi berakhir. Masuk lagi.');return}
- if(r.error){$('dmeta').textContent=r.error;return}
+ if(r.error){$('dmeta').textContent=errText('getDpt',r.error);return}
  DPTC=r.dpt;if(!DPTC.desa.length){try{const f=await fetch('/data/dpt.json',{cache:'no-store'}).then(x=>x.json());DPTC=Object.assign(f,{bawaan:true})}catch(e){}}
  dcur();if(DPTN)dprev()}
 function dcur(){const c=DPTC;if(!c)return;const s=dptStat(c.desa||[]);
@@ -988,7 +990,7 @@ async function dsave(b){const m=$('dmsg');busy(b,true,'Menyimpan...');
  busy(b,false);
  if(!r){m.className='st bad';m.textContent='Gagal terhubung. Data belum tersimpan, coba lagi.';return}
  if(expired(r)){logout('Sesi berakhir. Masuk lagi.');return}
- if(r.error){m.className='st bad';m.textContent=r.error;return}
+ if(r.error){m.className='st bad';m.textContent=errText('saveDpt',r.error);return}
  DPTC=r.dpt;DPTN=null;DPTW=null;$('dfile').value='';$('dprev').replaceChildren();dcur();
  m.className='st ok';m.textContent=(r.info||'Tersimpan.')+' Halaman Partisipasi ikut berubah dalam sekitar 1 menit.'}
 $('dfile').onchange=e=>dload(e.target.files[0]);

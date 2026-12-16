@@ -279,7 +279,7 @@ function doPost(e) {
     const b = JSON.parse(e.postData.contents);
     const tok = PropertiesService.getScriptProperties().getProperty('API_TOKEN');
     out = (!tok || b.token !== tok) ? { error: 'unauthorized' } : admin_(b);
-  } catch (err) { out = { error: 'bad request' }; }
+  } catch (err) { console.error(err); out = { error: 'Terjadi kesalahan di Apps Script: ' + String(err && err.message || err).slice(0, 160) }; }
   return json_(out);
 }
 
@@ -367,7 +367,7 @@ function admin_(b) {
   if (fn === 'getLog') return getLog_(d);
   if (fn === 'getDpt') return { ok: true, dpt: dptGet_() };
   const f = { saveTps: saveTps_, saveCalon: saveCalon_, addCalon: addCalon_, reset: reset_, resetPass: resetPass_, setAktif: setAktif_, logoutUser: logoutUser_, createAkun: createAkun_, saveDpt: saveDpt_, addDesa: addDesa_, deleteDesa: deleteDesa_ }[fn];
-  if (!f) return { error: 'bad request' };
+  if (!f) return { error: 'Fungsi ' + String(fn).slice(0, 30) + ' belum ada di Code.gs ini.' };
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(25000)) return { error: 'busy', info: 'Sistem sibuk, mencoba lagi...' };
   try {
